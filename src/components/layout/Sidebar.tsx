@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import logoImg from "../../assets/logo.png";
 import logoBlackImg from "../../assets/logo-black.png";
 
@@ -46,6 +46,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenSettings,
 }) => {
   const [viewSectionOpen, setViewSectionOpen] = useState(true);
+  const navGroupRef = useRef<HTMLDivElement>(null);
+  const [navPill, setNavPill] = useState<{ top: number; height: number }>({
+    top: 0,
+    height: 40,
+  });
+
+  const activeNavIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => item.id === activeTab)
+  );
+
+  useLayoutEffect(() => {
+    const group = navGroupRef.current;
+    if (!group) return;
+    const activeBtn = group.querySelectorAll<HTMLButtonElement>(".sb-item")[activeNavIndex];
+    if (activeBtn) {
+      setNavPill({
+        top: activeBtn.offsetTop,
+        height: activeBtn.offsetHeight,
+      });
+    }
+  }, [activeNavIndex, collapsed]);
 
   const badgeMap: Record<NavTab, number> = {
     all:    counts.all,
@@ -77,22 +99,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <div className="sb-rail-sep" />
 
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={`sb-rail-btn${isActive ? " is-active" : ""}`}
-              onClick={() => onTabChange(item.id)}
-              data-tooltip={item.label}
-              aria-label={item.label}
-              aria-current={isActive ? "page" : undefined}
-            >
-              <span className="material-symbols-outlined">{item.icon}</span>
-            </button>
-          );
-        })}
+        <div className="sb-rail-group">
+          <div
+            className="sb-rail-pill"
+            style={{ transform: `translateY(${activeNavIndex * 46}px)` }}
+            aria-hidden="true"
+          />
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`sb-rail-btn${isActive ? " is-active" : ""}`}
+                onClick={() => onTabChange(item.id)}
+                data-tooltip={item.label}
+                aria-label={item.label}
+                aria-current={isActive ? "page" : undefined}
+              >
+                <span className="material-symbols-outlined">{item.icon}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className="sb-rail-sep" />
 
@@ -145,26 +174,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Primary Navigation */}
           <nav className="sb-nav" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`sb-item${isActive ? " is-active" : ""}`}
-                  onClick={() => onTabChange(item.id)}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  <span className="material-symbols-outlined sb-item-icon">
-                    {item.icon}
-                  </span>
-                  <span className="sb-item-label">{item.label}</span>
-                  {badgeMap[item.id] > 0 && (
-                    <span className="sb-badge">{badgeMap[item.id]}</span>
-                  )}
-                </button>
-              );
-            })}
+            <div className="sb-nav-group" ref={navGroupRef}>
+              <div
+                className="sb-nav-pill"
+                style={{
+                  transform: `translateY(${navPill.top}px)`,
+                  height: `${navPill.height}px`,
+                }}
+                aria-hidden="true"
+              />
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`sb-item${isActive ? " is-active" : ""}`}
+                    onClick={() => onTabChange(item.id)}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    <span className="material-symbols-outlined sb-item-icon">
+                      {item.icon}
+                    </span>
+                    <span className="sb-item-label">{item.label}</span>
+                    {badgeMap[item.id] > 0 && (
+                      <span className="sb-badge">{badgeMap[item.id]}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Collapsible View Section */}
             <div className="sb-section">
