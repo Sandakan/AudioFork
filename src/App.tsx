@@ -29,6 +29,18 @@ function App() {
   const [showAllDevices,   setShowAllDevices]   = useState(false);
   const [searchQuery,      setSearchQuery]      = useState("");
   const [viewMode,         setViewMode]         = useState<"matrix" | "graph">("matrix");
+  const [isPageTransitioning, setIsPageTransitioning] = useState(false);
+  const isFirstPageRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstPageRender.current) {
+      isFirstPageRender.current = false;
+      return;
+    }
+    setIsPageTransitioning(true);
+    const timer = setTimeout(() => setIsPageTransitioning(false), 240);
+    return () => clearTimeout(timer);
+  }, [activeTab, viewMode]);
   const [showSettings,     setShowSettings]     = useState(false);
   const [showEqualizer,    setShowEqualizer]    = useState(false);
   const [eqBands,          setEqBands]          = useState<number[]>([0, 0, 0, 0, 0]);
@@ -185,10 +197,29 @@ function App() {
             </div>
           </div>
 
-          {viewMode === "graph" ? (
-            <NodeGraphView sessions={effectiveSessions} devices={renderDevices} />
+          {isPageTransitioning ? (
+            <div className="page-skeleton" aria-busy="true" aria-label="Loading view">
+              <div className="skeleton-grid">
+                <div className="skeleton-card">
+                  <div className="skeleton-line skeleton-title" />
+                  <div className="skeleton-line skeleton-row" />
+                  <div className="skeleton-line skeleton-row" />
+                  <div className="skeleton-line skeleton-row short" />
+                </div>
+                <div className="skeleton-card">
+                  <div className="skeleton-line skeleton-title" />
+                  <div className="skeleton-line skeleton-row" />
+                  <div className="skeleton-line skeleton-row" />
+                  <div className="skeleton-line skeleton-row short" />
+                </div>
+              </div>
+            </div>
+          ) : viewMode === "graph" ? (
+            <div className="page-content-enter" key={`${activeTab}-${viewMode}`}>
+              <NodeGraphView sessions={effectiveSessions} devices={renderDevices} />
+            </div>
           ) : (
-            <>
+            <div className="page-content-enter" key={`${activeTab}-${viewMode}`}>
               {(activeTab === "all" || activeTab === "sounds" || activeTab === "apps") && (
                 <div
                   className="top-row"
@@ -244,7 +275,7 @@ function App() {
                   onAppToggleMute={handleToggleMute}
                 />
               )}
-            </>
+            </div>
           )}
         </div>
 
