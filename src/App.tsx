@@ -185,6 +185,7 @@ function App() {
             </div>
           </div>
 
+          <div key={`${viewMode}-${activeTab}`} className="page-transition">
           {viewMode === "graph" ? (
             <NodeGraphView sessions={effectiveSessions} devices={renderDevices} />
           ) : (
@@ -246,6 +247,7 @@ function App() {
               )}
             </>
           )}
+          </div>
         </div>
 
         <BottomStatusBar
