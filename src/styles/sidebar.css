@@ -467,7 +467,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgb(34, 197, 94);
+  background: rgb(239, 68, 68);
   box-shadow: 0 0 0 2px var(--sb-glass-rail);
 }
 
@@ -477,7 +477,7 @@
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 9999px;
-  background: rgba(34, 197, 94, 0.18);
-  color: rgb(34, 197, 94);
+  background: rgba(239, 68, 68, 0.18);
+  color: rgb(239, 68, 68);
   letter-spacing: 0.02em;
 }
