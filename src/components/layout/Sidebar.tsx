@@ -14,6 +14,7 @@ interface SidebarProps {
   darkMode: boolean;
   onToggleCollapse: () => void;
   onOpenSettings: () => void;
+  updateAvailable?: boolean;
 }
 
 interface NavItem {
@@ -44,6 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   darkMode,
   onToggleCollapse,
   onOpenSettings,
+  updateAvailable = false,
 }) => {
   const [viewSectionOpen, setViewSectionOpen] = useState(true);
   const navGroupRef = useRef<HTMLDivElement>(null);
@@ -145,10 +147,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           className="sb-rail-btn"
           onClick={onOpenSettings}
-          data-tooltip="Settings"
-          aria-label="Open settings"
+          data-tooltip={updateAvailable ? "Settings (Update available)" : "Settings"}
+          aria-label={updateAvailable ? "Open settings (Update available)" : "Open settings"}
         >
           <span className="material-symbols-outlined">settings</span>
+          {updateAvailable && <span className="sb-update-dot" aria-hidden="true" />}
         </button>
       </div>
 
@@ -257,6 +260,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 settings
               </span>
               <span className="sb-item-label">Settings</span>
+              {updateAvailable && (
+                <span className="sb-update-pill">Update</span>
+              )}
             </button>
           </div>
         </div>

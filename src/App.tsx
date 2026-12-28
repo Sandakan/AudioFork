@@ -140,6 +140,7 @@ function App() {
         darkMode={darkMode}
         onToggleCollapse={() => setSidebarCollapsed((p) => !p)}
         onOpenSettings={() => setShowSettings(true)}
+        updateAvailable={updateAvailable}
       />
 
       <div className="main-area">
