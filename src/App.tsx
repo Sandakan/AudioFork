@@ -140,6 +140,7 @@ function App() {
         darkMode={darkMode}
         onToggleCollapse={() => setSidebarCollapsed((p) => !p)}
         onOpenSettings={() => setShowSettings(true)}
+        updateAvailable={updateAvailable}
       />
 
       <div className="main-area">
@@ -185,6 +186,7 @@ function App() {
             </div>
           </div>
 
+          <div key={`${viewMode}-${activeTab}`} className="page-transition">
           {viewMode === "graph" ? (
             <NodeGraphView sessions={effectiveSessions} devices={renderDevices} />
           ) : (
@@ -246,6 +248,7 @@ function App() {
               )}
             </>
           )}
+          </div>
         </div>
 
         <BottomStatusBar

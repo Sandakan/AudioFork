@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { DarkModeSettingRow } from "./settings/DarkModeSettingRow";
+import { StartupSettingRow } from "./settings/StartupSettingRow";
 import { AppUpdateSettingRow } from "./settings/AppUpdateSettingRow";
 import { HotkeysSettingSection } from "./settings/HotkeysSettingSection";
 import { HotkeysModal } from "./HotkeysModal";
@@ -60,6 +61,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         />
 
         <HotkeysSettingSection onOpen={() => setShowHotkeys(true)} />
+
+        <StartupSettingRow />
       </div>
     </div>
   );
