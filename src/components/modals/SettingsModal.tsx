@@ -53,8 +53,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onToggleDarkMode={onToggleDarkMode}
         />
 
-        <StartupSettingRow />
-
         <AppUpdateSettingRow
           updateAvailable={updateAvailable}
           latestVersion={latestVersion}
@@ -63,6 +61,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         />
 
         <HotkeysSettingSection onOpen={() => setShowHotkeys(true)} />
+
+        <StartupSettingRow />
       </div>
     </div>
   );
