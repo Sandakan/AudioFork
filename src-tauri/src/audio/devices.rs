@@ -242,6 +242,7 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
 
             let wireless_snap = crate::wireless::get_snapshot_for_endpoint(
                 container_id.as_deref(),
+                enumerator_name.as_deref(),
                 &friendly_name,
             );
             let (battery_level, is_charging, power_state, is_wireless_dongle) = match wireless_snap {

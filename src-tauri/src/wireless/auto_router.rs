@@ -151,7 +151,8 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
     let Some(headset_ep) = all_devices.iter().find(|d| {
         d.device_type == "render"
             && d.state == "Active"
-            && snapshot.matches_endpoint(None, &d.name)
+            && d.is_wireless_dongle
+            && snapshot.matches_endpoint(None, None, &d.name)
     }) else {
         return;
     };
@@ -290,7 +291,8 @@ pub fn handle_power_on(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
     let headset_ep = all_devices.iter().find(|d| {
         d.device_type == "render"
             && d.state == "Active"
-            && snapshot.matches_endpoint(None, &d.name)
+            && d.is_wireless_dongle
+            && snapshot.matches_endpoint(None, None, &d.name)
     });
     let headset_name = headset_ep
         .map(|d| d.name.as_str())

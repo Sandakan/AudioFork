@@ -45,12 +45,28 @@ pub struct WirelessDeviceSnapshot {
 
 impl WirelessDeviceSnapshot {
     /// Checks whether a Windows audio endpoint belongs to this wireless dongle.
-    /// Prefers exact `ContainerId` GUID match and falls back to model name substrings.
-    pub fn matches_endpoint(&self, endpoint_container_id: Option<&str>, endpoint_name: &str) -> bool {
+    ///
+    /// Safeguards for dual-mode (2.4 GHz + Bluetooth) headsets:
+    /// 1. Never matches a Bluetooth-enumerated endpoint (`BTH*`) to a USB HID dongle.
+    /// 2. When both `ContainerId` GUIDs are present, requires an exact case-insensitive match
+    ///    (never falls back to name patterns when the GUIDs differ).
+    /// 3. Falls back to model name substrings only when a `ContainerId` is missing/empty.
+    pub fn matches_endpoint(
+        &self,
+        endpoint_container_id: Option<&str>,
+        endpoint_enumerator: Option<&str>,
+        endpoint_name: &str,
+    ) -> bool {
+        if let Some(enum_name) = endpoint_enumerator {
+            if enum_name.to_uppercase().contains("BTH") {
+                return false;
+            }
+        }
+
         if let (Some(snap_cid), Some(ep_cid)) = (self.container_id.as_deref(), endpoint_container_id)
         {
-            if !snap_cid.is_empty() && snap_cid.eq_ignore_ascii_case(ep_cid) {
-                return true;
+            if !snap_cid.is_empty() && !ep_cid.is_empty() {
+                return snap_cid.eq_ignore_ascii_case(ep_cid);
             }
         }
 
@@ -90,11 +106,12 @@ pub fn global_state() -> &'static WirelessStateMap {
 /// Returns the matching wireless dongle snapshot for a Windows audio endpoint, if any.
 pub fn get_snapshot_for_endpoint(
     endpoint_container_id: Option<&str>,
+    endpoint_enumerator: Option<&str>,
     endpoint_name: &str,
 ) -> Option<WirelessDeviceSnapshot> {
     let map = global_state().read().ok()?;
     map.values()
-        .find(|snap| snap.matches_endpoint(endpoint_container_id, endpoint_name))
+        .find(|snap| snap.matches_endpoint(endpoint_container_id, endpoint_enumerator, endpoint_name))
         .cloned()
 }
 
@@ -129,15 +146,44 @@ mod tests {
         let snap = sample_snapshot(Some("{12345678-ABCD-1234-ABCD-1234567890AB}"));
         assert!(snap.matches_endpoint(
             Some("{12345678-abcd-1234-abcd-1234567890ab}"),
+            Some("USB"),
             "Headphones (USB Audio)"
         ));
     }
 
     #[test]
-    fn falls_back_to_name_patterns_when_container_id_missing_or_different() {
+    fn rejects_mismatched_container_id_even_if_name_matches() {
         let snap = sample_snapshot(Some("{AAAA}"));
-        assert!(snap.matches_endpoint(None, "Headset Earphone (HyperX Cloud III S Wireless)"));
-        assert!(snap.matches_endpoint(Some("{BBBB}"), "Microphone (Cloud III S)"));
-        assert!(!snap.matches_endpoint(Some("{BBBB}"), "Realtek High Definition Audio"));
+        assert!(!snap.matches_endpoint(
+            Some("{BBBB}"),
+            Some("USB"),
+            "Headphones (2- HyperX Cloud III S Wireless)"
+        ));
+    }
+
+    #[test]
+    fn rejects_bluetooth_enumerated_endpoint_even_if_name_matches() {
+        let snap = sample_snapshot(Some("{AAAA}"));
+        assert!(!snap.matches_endpoint(
+            None,
+            Some("BTHENUM"),
+            "Headphones (2- HyperX Cloud III S Wireless)"
+        ));
+        assert!(!snap.matches_endpoint(
+            Some("{AAAA}"),
+            Some("BTHHFENUM"),
+            "Headset (HyperX Cloud III S Wireless)"
+        ));
+    }
+
+    #[test]
+    fn falls_back_to_name_patterns_only_when_container_id_missing() {
+        let snap = sample_snapshot(Some("{AAAA}"));
+        assert!(snap.matches_endpoint(
+            None,
+            Some("USB"),
+            "Headset Earphone (HyperX Cloud III S Wireless)"
+        ));
+        assert!(!snap.matches_endpoint(None, Some("USB"), "Realtek High Definition Audio"));
     }
 }
