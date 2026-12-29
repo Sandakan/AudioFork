@@ -599,7 +599,9 @@ body {
 }
 
 .topbar-segment {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(28px) saturate(160%);
@@ -614,7 +616,26 @@ body {
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
 }
+.topbar-segment-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+.topbar-segment-indicator.right {
+  transform: translateX(100%);
+}
 .topbar-segment button {
+  position: relative;
+  z-index: 1;
   padding: 4px 12px;
   border-radius: var(--radius-full);
   border: none;
@@ -623,14 +644,12 @@ body {
   font-weight: 500;
   cursor: pointer;
   color: var(--text-secondary);
-  transition: all var(--transition);
+  transition: color var(--transition);
   font-family: var(--font-sans);
   white-space: nowrap;
 }
 .topbar-segment button.active {
-  background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-xs);
 }
 
 .topbar-primary-btn {
@@ -782,16 +801,37 @@ body {
 }
 
 .view-toggle {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   background: var(--surface-high);
   border-radius: var(--radius-md);
   padding: 4px;
-  gap: 2px;
+}
+.view-toggle-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+.view-toggle-indicator.right {
+  transform: translateX(100%);
 }
 .view-toggle button {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 5px 10px;
   border-radius: var(--radius-sm);
@@ -801,13 +841,12 @@ body {
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all var(--transition);
+  transition: color var(--transition);
   font-family: var(--font-sans);
+  white-space: nowrap;
 }
 .view-toggle button.active {
-  background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-xs);
 }
 .view-toggle button .material-symbols-outlined {
   font-size: 13px;

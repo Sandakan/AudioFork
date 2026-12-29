@@ -55,6 +55,10 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="topbar-right">
         {/* Show Disconnected toggle */}
         <div className="topbar-segment">
+          <span
+            className={`topbar-segment-indicator${showAllDevices ? " right" : ""}`}
+            aria-hidden="true"
+          />
           <button
             className={!showAllDevices ? "active" : ""}
             onClick={() => showAllDevices && onToggleShowAll()}
