@@ -5,6 +5,7 @@ import { AppUpdateSettingRow } from "./settings/AppUpdateSettingRow";
 import { HotkeysSettingSection } from "./settings/HotkeysSettingSection";
 import { WirelessRoutingSettingSection } from "./settings/WirelessRoutingSettingSection";
 import { HotkeysModal } from "./HotkeysModal";
+import { WirelessRoutingModal } from "./WirelessRoutingModal";
 import { AudioDevice } from "../../types/audio";
 
 interface SettingsModalProps {
@@ -29,9 +30,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
 }) => {
   const [showHotkeys, setShowHotkeys] = useState(false);
+  const [showWirelessRouting, setShowWirelessRouting] = useState(false);
 
   if (showHotkeys) {
     return <HotkeysModal onClose={() => setShowHotkeys(false)} />;
+  }
+
+  if (showWirelessRouting) {
+    return (
+      <WirelessRoutingModal
+        outputDevices={outputDevices}
+        onClose={() => setShowWirelessRouting(false)}
+      />
+    );
   }
 
   return (
@@ -66,7 +77,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         <HotkeysSettingSection onOpen={() => setShowHotkeys(true)} />
 
-        <WirelessRoutingSettingSection outputDevices={outputDevices} />
+        <WirelessRoutingSettingSection
+          outputDevices={outputDevices}
+          onOpen={() => setShowWirelessRouting(true)}
+        />
 
         <StartupSettingRow />
       </div>
