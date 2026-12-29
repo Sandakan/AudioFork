@@ -144,7 +144,6 @@ pub fn switch_routed_apps_to_device(
 }
 
 pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
-    let config = load_config(app);
     let Ok(all_devices) = devices::list_devices() else {
         return;
     };
@@ -152,16 +151,32 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
     let Some(headset_ep) = all_devices.iter().find(|d| {
         d.device_type == "render"
             && d.state == "Active"
-            && (d.is_wireless_dongle
-                && snapshot.matches_endpoint(None, &d.name)
-                || snapshot.matches_endpoint(None, &d.name))
+            && snapshot.matches_endpoint(None, &d.name)
     }) else {
         return;
     };
 
-    let headset_id = headset_ep.id.clone();
-    let headset_name = headset_ep.name.clone();
-    let was_default = headset_ep.is_default;
+    handle_endpoint_power_off(
+        app,
+        &snapshot.device_path,
+        &headset_ep.id,
+        &headset_ep.name,
+        headset_ep.is_default,
+    );
+}
+
+/// Shared power-off / disconnect handler used by both 2.4 GHz HID dongles and Bluetooth devices.
+pub fn handle_endpoint_power_off(
+    app: &AppHandle,
+    restore_key: &str,
+    headset_id: &str,
+    headset_name: &str,
+    was_default: bool,
+) {
+    let config = load_config(app);
+    let Ok(all_devices) = devices::list_devices() else {
+        return;
+    };
 
     let affected_pids: Vec<u32> = sessions::list_sessions()
         .unwrap_or_default()
@@ -169,7 +184,7 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
         .filter(|s| {
             s.state != "Expired"
                 && s.pid != 0
-                && s.current_device_id.as_deref() == Some(headset_id.as_str())
+                && s.current_device_id.as_deref() == Some(headset_id)
         })
         .map(|s| s.pid)
         .collect();
@@ -180,8 +195,8 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
             WirelessRoutingEvent {
                 kind: "powered-off".to_string(),
                 message: format!("{} powered off", headset_name),
-                headset_device_id: Some(headset_id),
-                headset_name,
+                headset_device_id: Some(headset_id.to_string()),
+                headset_name: headset_name.to_string(),
                 fallback_device_id: None,
                 fallback_device_name: None,
                 was_default: false,
@@ -193,7 +208,7 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
 
     let Some(fallback) = select_fallback_output(
         &all_devices,
-        &headset_id,
+        headset_id,
         config.preferred_fallback_device_id.as_deref(),
     ) else {
         let _ = app.emit(
@@ -201,8 +216,8 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
             WirelessRoutingEvent {
                 kind: "powered-off".to_string(),
                 message: format!("{} powered off — no other active output available", headset_name),
-                headset_device_id: Some(headset_id),
-                headset_name,
+                headset_device_id: Some(headset_id.to_string()),
+                headset_name: headset_name.to_string(),
                 fallback_device_id: None,
                 fallback_device_name: None,
                 was_default,
@@ -228,9 +243,9 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
 
         if let Ok(mut map) = pending_restores().lock() {
             map.insert(
-                snapshot.device_path.clone(),
+                restore_key.to_string(),
                 PendingRestoreSnapshot {
-                    headset_device_id: headset_id.clone(),
+                    headset_device_id: headset_id.to_string(),
                     was_default,
                     rerouted_pids: rerouted_pids.clone(),
                 },
@@ -244,8 +259,8 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
             WirelessRoutingEvent {
                 kind: "auto-rerouted".to_string(),
                 message: msg,
-                headset_device_id: Some(headset_id),
-                headset_name,
+                headset_device_id: Some(headset_id.to_string()),
+                headset_name: headset_name.to_string(),
                 fallback_device_id: Some(fallback_id),
                 fallback_device_name: Some(fallback_name),
                 was_default,
@@ -259,8 +274,8 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
             WirelessRoutingEvent {
                 kind: "suggestion".to_string(),
                 message: msg,
-                headset_device_id: Some(headset_id),
-                headset_name,
+                headset_device_id: Some(headset_id.to_string()),
+                headset_name: headset_name.to_string(),
                 fallback_device_id: Some(fallback_id),
                 fallback_device_name: Some(fallback_name),
                 was_default,
@@ -271,25 +286,36 @@ pub fn handle_power_off(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
 }
 
 pub fn handle_power_on(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
-    let config = load_config(app);
-    let pending = pending_restores()
-        .lock()
-        .ok()
-        .and_then(|mut map| map.remove(&snapshot.device_path));
-
-    let Ok(all_devices) = devices::list_devices() else {
-        return;
-    };
-
+    let all_devices = devices::list_devices().unwrap_or_default();
     let headset_ep = all_devices.iter().find(|d| {
         d.device_type == "render"
             && d.state == "Active"
             && snapshot.matches_endpoint(None, &d.name)
     });
-
     let headset_name = headset_ep
-        .map(|d| d.name.clone())
-        .unwrap_or_else(|| snapshot.model_name.to_string());
+        .map(|d| d.name.as_str())
+        .unwrap_or(snapshot.model_name);
+
+    handle_endpoint_power_on(
+        app,
+        &snapshot.device_path,
+        headset_ep.map(|d| d.id.as_str()),
+        headset_name,
+    );
+}
+
+/// Shared power-on / reconnect handler used by both 2.4 GHz HID dongles and Bluetooth devices.
+pub fn handle_endpoint_power_on(
+    app: &AppHandle,
+    restore_key: &str,
+    headset_id: Option<&str>,
+    headset_name: &str,
+) {
+    let config = load_config(app);
+    let pending = pending_restores()
+        .lock()
+        .ok()
+        .and_then(|mut map| map.remove(restore_key));
 
     if config.auto_restore_on_power_on {
         if let Some(restore) = pending {
@@ -320,7 +346,7 @@ pub fn handle_power_on(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
                     kind: "auto-restored".to_string(),
                     message: msg,
                     headset_device_id: Some(restore.headset_device_id),
-                    headset_name,
+                    headset_name: headset_name.to_string(),
                     fallback_device_id: None,
                     fallback_device_name: None,
                     was_default: restore.was_default,
@@ -336,8 +362,8 @@ pub fn handle_power_on(app: &AppHandle, snapshot: &WirelessDeviceSnapshot) {
         WirelessRoutingEvent {
             kind: "powered-on".to_string(),
             message: format!("{} powered on", headset_name),
-            headset_device_id: headset_ep.map(|d| d.id.clone()),
-            headset_name,
+            headset_device_id: headset_id.map(str::to_string),
+            headset_name: headset_name.to_string(),
             fallback_device_id: None,
             fallback_device_name: None,
             was_default: false,

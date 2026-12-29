@@ -261,6 +261,14 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                 device_desc.as_deref(),
             );
 
+            let battery_level = match battery_level {
+                Some(b) => Some(b),
+                None if connection_type.as_deref() == Some("Bluetooth") => container_id
+                    .as_deref()
+                    .and_then(crate::wireless::bluetooth::get_battery_for_container),
+                None => None,
+            };
+
             devices.push(AudioDevice {
                 id: id_str,
                 name: friendly_name,

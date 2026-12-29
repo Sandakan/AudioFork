@@ -42,7 +42,7 @@ export const WirelessRoutingSettingSection: React.FC<WirelessRoutingSettingSecti
         <div>
           <div className="settings-row-title">Auto-reroute on Headset Power Off</div>
           <div className="settings-row-sub">
-            Switch default output and routed apps when a 2.4 GHz headset powers off
+            Switch default output and routed apps when a wireless or Bluetooth headset powers off
           </div>
         </div>
         <ToggleSwitch
@@ -74,7 +74,7 @@ export const WirelessRoutingSettingSection: React.FC<WirelessRoutingSettingSecti
         <div>
           <div className="settings-row-title">Preferred Fallback Output</div>
           <div className="settings-row-sub">
-            Device to switch to when a wireless headset turns off
+            Device to switch to when a wireless or Bluetooth headset turns off
           </div>
         </div>
         <select

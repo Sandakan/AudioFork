@@ -1,4 +1,5 @@
 pub mod auto_router;
+pub mod bluetooth;
 pub mod hid_win32;
 pub mod monitor;
 pub mod provider;
@@ -97,9 +98,10 @@ pub fn get_snapshot_for_endpoint(
         .cloned()
 }
 
-/// Starts the background multi-device wireless HID monitor.
+/// Starts the background multi-device wireless HID monitor and Bluetooth monitor.
 pub fn start_monitor(app: tauri::AppHandle) {
     let registry = WirelessRegistry::default_registry();
+    bluetooth::spawn_bluetooth_monitor(app.clone());
     monitor::spawn_monitor(app, registry, global_state().clone());
 }
 
