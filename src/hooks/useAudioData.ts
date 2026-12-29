@@ -89,11 +89,19 @@ export function useAudioData(showAllDevices: boolean, searchQuery: string) {
   }, [refreshAudioData]);
 
   const handleSetDefault = async (deviceId: string) => {
+    const target = devices.find((d) => d.id === deviceId);
+    const isPoweredOff = target?.powerState === "Off";
     try {
       setLoading(true);
       await setDefaultAudioDevice(deviceId);
       await refreshAudioData();
-      showToast("Default device updated ");
+      if (isPoweredOff) {
+        toast.warning(
+          `Default set to ${target.name} — currently powered off, no audio will play until it's turned on`
+        );
+      } else {
+        showToast("Default device updated ");
+      }
     } catch (err) {
       showToast("Failed to set default device", false);
       console.error(err);
@@ -141,9 +149,17 @@ export function useAudioData(showAllDevices: boolean, searchQuery: string) {
     setSessions((prev) =>
       prev.map((s) => (s.pid === pid ? { ...s, currentDeviceId: deviceId } : s))
     );
+    const target = devices.find((d) => d.id === deviceId);
+    const isPoweredOff = target?.powerState === "Off";
     try {
       await routeAppToDevice(pid, deviceId);
-      showToast("Audio routed successfully ");
+      if (isPoweredOff) {
+        toast.warning(
+          `Routed to ${target.name} — currently powered off, no audio will play until it's turned on`
+        );
+      } else {
+        showToast("Audio routed successfully ");
+      }
       await refreshAudioData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -182,7 +198,9 @@ export function useAudioData(showAllDevices: boolean, searchQuery: string) {
 
   const filteredDevices = useMemo(
     () =>
-      (showAllDevices ? devices : devices.filter((d) => d.state === "Active"))
+      (showAllDevices
+        ? devices
+        : devices.filter((d) => d.state === "Active" && d.powerState !== "Off"))
         .filter((d) => !removedDeviceIds.includes(d.id))
         .filter((d) => !q || d.name.toLowerCase().includes(q)),
     [devices, showAllDevices, removedDeviceIds, q]

@@ -1,5 +1,6 @@
 use crate::audio::{devices, router, sessions};
 use crate::models::{AppSession, AudioDevice};
+use crate::wireless::auto_router::{self, WirelessRoutingConfig};
 
 #[tauri::command]
 pub async fn get_audio_devices() -> Result<Vec<AudioDevice>, String> {
@@ -88,4 +89,30 @@ pub fn set_window_theme(window: tauri::WebviewWindow, dark: bool) -> Result<(), 
     window
         .set_theme(theme)
         .map_err(|e| format!("Failed to set window theme: {}", e))
+}
+
+#[tauri::command]
+pub fn get_wireless_config(app: tauri::AppHandle) -> WirelessRoutingConfig {
+    auto_router::load_config(&app)
+}
+
+#[tauri::command]
+pub fn save_wireless_config(
+    app: tauri::AppHandle,
+    config: WirelessRoutingConfig,
+) -> Result<(), String> {
+    auto_router::save_config(&app, &config)
+}
+
+#[tauri::command]
+pub async fn switch_routed_apps_to_device(
+    from_device_id: String,
+    to_device_id: String,
+    switch_default: bool,
+) -> Result<usize, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        auto_router::switch_routed_apps_to_device(&from_device_id, &to_device_id, switch_default)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
 }

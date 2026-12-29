@@ -278,18 +278,63 @@ export const AudioInputSection: React.FC<AudioInputSectionProps> = ({
         {otherInputs.map((device) => {
           const vol = device.volume ?? 0;
           const isActive = device.state === "Active";
+          const isPoweredOff = device.powerState === "Off";
           return (
             <div
               key={device.id}
-              className={`input-device-card${!isActive ? " opacity-60" : ""}`}
+              className={`input-device-card${!isActive || isPoweredOff ? " opacity-60" : ""}`}
+              style={isPoweredOff ? { opacity: 0.62 } : undefined}
             >
               <div className="input-device-top">
                 <div className="input-device-icon">
                   <span className="material-symbols-outlined">mic</span>
                 </div>
                 <div className="input-device-info">
-                  <div className="input-device-name">{device.name}</div>
-                  <div className="input-device-sub">{device.state}</div>
+                  <div className="input-device-name" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <span>{device.name}</span>
+                    {isPoweredOff && (
+                      <span
+                        className="default-pill"
+                        style={{
+                          background: "var(--surface-variant, rgba(148,163,184,0.2))",
+                          color: "var(--text-muted)",
+                          border: "1px solid var(--outline)",
+                          fontSize: 9,
+                        }}
+                      >
+                        OFF / STANDBY
+                      </span>
+                    )}
+                  </div>
+                  <div className="input-device-sub" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span>{isPoweredOff ? "Standby" : device.state}</span>
+                    {!isPoweredOff && device.batteryLevel !== undefined && device.batteryLevel !== null && (
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 2,
+                          color: device.isCharging
+                            ? "var(--primary)"
+                            : device.batteryLevel <= 20
+                            ? "var(--red)"
+                            : "var(--green)",
+                          fontWeight: 600,
+                        }}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: 12 }}>
+                          {device.isCharging
+                            ? "battery_charging_full"
+                            : device.batteryLevel <= 20
+                            ? "battery_1_bar"
+                            : device.batteryLevel <= 50
+                            ? "battery_3_bar"
+                            : "battery_5_bar"}
+                        </span>
+                        {Math.round(device.batteryLevel)}%
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 

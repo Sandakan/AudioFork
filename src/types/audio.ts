@@ -1,5 +1,6 @@
 export type DeviceType = "render" | "capture";
 export type DeviceState = "Active" | "Disabled" | "NotPresent" | "Unplugged";
+export type PowerState = "On" | "Off" | "Unknown";
 
 export interface AudioDevice {
   id: string;
@@ -11,6 +12,26 @@ export interface AudioDevice {
   volume?: number; // 0.0 to 1.0 (device master volume)
   isMuted?: boolean;
   batteryLevel?: number; // 0 to 100, if device runs on battery
+  isCharging?: boolean;
+  powerState?: PowerState; // "On" | "Off" | "Unknown" for tracked wireless headsets
+  isWirelessDongle?: boolean;
+}
+
+export interface WirelessRoutingConfig {
+  autoRerouteOnPowerOff: boolean;
+  autoRestoreOnPowerOn: boolean;
+  preferredFallbackDeviceId: string | null;
+}
+
+export interface WirelessRoutingEvent {
+  kind: "auto-rerouted" | "auto-restored" | "suggestion" | "powered-on" | "powered-off";
+  message: string;
+  headsetDeviceId?: string | null;
+  headsetName: string;
+  fallbackDeviceId?: string | null;
+  fallbackDeviceName?: string | null;
+  wasDefault: boolean;
+  reroutedCount: number;
 }
 
 export interface AppSession {

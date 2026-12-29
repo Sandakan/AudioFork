@@ -3,6 +3,7 @@ use crate::models::AudioDevice;
 #[cfg(windows)]
 pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
     use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
+    use windows::Win32::Devices::Properties::DEVPKEY_Device_ContainerId;
     use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
     use windows::Win32::Media::Audio::{
         eAll, eCapture, eMultimedia, eRender, IMMDevice, IMMDeviceCollection, IMMDeviceEnumerator,
@@ -91,13 +92,30 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                 "render"
             };
 
-            // Friendly name from PropertyStore
+            // Friendly name & ContainerId from PropertyStore
             let mut friendly_name = String::new();
+            let mut container_id: Option<String> = None;
             if let Ok(store) = device.OpenPropertyStore(STGM_READ) {
                 let store: IPropertyStore = store;
                 if let Ok(prop_val) = store.GetValue(&PKEY_Device_FriendlyName) {
                     if let Ok(name_pwstr) = prop_val.Anonymous.Anonymous.Anonymous.pwszVal.to_string() {
                         friendly_name = name_pwstr;
+                    }
+                }
+                let cid_key = windows::Win32::Foundation::PROPERTYKEY {
+                    fmtid: DEVPKEY_Device_ContainerId.fmtid,
+                    pid: DEVPKEY_Device_ContainerId.pid,
+                };
+                if let Ok(cid_val) = store.GetValue(&cid_key) {
+                    let puuid = cid_val.Anonymous.Anonymous.Anonymous.puuid;
+                    if !puuid.is_null() {
+                        let g = *puuid;
+                        container_id = Some(format!(
+                            "{{{:08x}-{:04x}-{:04x}-{:02x}{:02x}-{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}}}",
+                            g.data1, g.data2, g.data3,
+                            g.data4[0], g.data4[1],
+                            g.data4[2], g.data4[3], g.data4[4], g.data4[5], g.data4[6], g.data4[7],
+                        ));
                     }
                 }
             }
@@ -129,6 +147,20 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                 (None, None)
             };
 
+            let wireless_snap = crate::wireless::get_snapshot_for_endpoint(
+                container_id.as_deref(),
+                &friendly_name,
+            );
+            let (battery_level, is_charging, power_state, is_wireless_dongle) = match wireless_snap {
+                Some(snap) => (
+                    snap.battery_level,
+                    snap.is_charging,
+                    Some(snap.power_state.as_str().to_string()),
+                    true,
+                ),
+                None => (None, None, None, false),
+            };
+
             devices.push(AudioDevice {
                 id: id_str,
                 name: friendly_name,
@@ -138,7 +170,10 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                 icon: None,
                 volume,
                 is_muted,
-                battery_level: None,
+                battery_level,
+                is_charging,
+                power_state,
+                is_wireless_dongle,
             });
         }
 

@@ -104,13 +104,13 @@ fn handle_mic_mute_toggle(app: &AppHandle) {
 
         let targets: Vec<_> = if cfg.mic_mute_targets.is_empty() {
             list.into_iter()
-                .filter(|d| d.device_type == "capture" && d.is_default && d.state == "Active")
+                .filter(|d| d.device_type == "capture" && d.is_default && d.is_available())
                 .collect()
         } else {
             list.into_iter()
                 .filter(|d| {
                     d.device_type == "capture"
-                        && d.state == "Active"
+                        && d.is_available()
                         && cfg.mic_mute_targets.contains(&d.id)
                 })
                 .collect()
@@ -174,7 +174,7 @@ fn handle_cycle_output(app: &AppHandle) {
         };
         let active_outputs: Vec<_> = list
             .into_iter()
-            .filter(|d| d.device_type == "render" && d.state == "Active")
+            .filter(|d| d.device_type == "render" && d.is_available())
             .collect();
 
         if active_outputs.is_empty() {
@@ -204,12 +204,18 @@ fn handle_cycle_output(app: &AppHandle) {
         let target = &candidates[next_idx];
 
         if router::set_default_device(&target.id).is_ok() {
-            update_tray_tooltip(&app, &format!("AudioFork — {}", target.name));
+            let is_off = target.power_state.as_deref() == Some("Off");
+            let message = if is_off {
+                format!("Output: {} (currently powered off)", target.name)
+            } else {
+                format!("Output: {}", target.name)
+            };
+            update_tray_tooltip(&app, &format!("AudioFork — {}", message));
             let _ = app.emit(
                 "hotkey-action",
                 HotkeyActionEvent {
                     kind: "cycle-output".to_string(),
-                    message: format!("Output: {}", target.name),
+                    message,
                     muted: None,
                     device_name: Some(target.name.clone()),
                 },
@@ -267,7 +273,7 @@ fn handle_route_all_to_target(app: &AppHandle) {
             let trimmed = target_id.trim();
             if !trimmed.is_empty() {
                 list.iter()
-                    .find(|d| d.device_type == "render" && d.state == "Active" && d.id == trimmed)
+                    .find(|d| d.device_type == "render" && d.is_available() && d.id == trimmed)
                     .cloned()
             } else {
                 None
@@ -277,7 +283,7 @@ fn handle_route_all_to_target(app: &AppHandle) {
         }
         .or_else(|| {
             list.into_iter()
-                .find(|d| d.device_type == "render" && d.is_default && d.state == "Active")
+                .find(|d| d.device_type == "render" && d.is_default && d.is_available())
         });
 
         let Some(target_out) = target_out else {

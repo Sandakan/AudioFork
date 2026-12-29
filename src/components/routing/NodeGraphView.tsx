@@ -94,23 +94,46 @@ export const NodeGraphView: React.FC<NodeGraphViewProps> = ({ sessions, devices 
           {renderDevices.length === 0 ? (
             <div className="node-graph-empty">No output devices</div>
           ) : (
-            renderDevices.map((d) => (
-              <div key={d.id} className="graph-node graph-node-device" data-drop-device-id={d.id}>
-                <span className="graph-port graph-port-in" />
-                <div className="endpoint-icon-wrap primary" style={{ width: 32, height: 32 }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
-                    {getDeviceIcon(d)}
-                  </span>
-                </div>
-                <div className="graph-node-info">
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span className="graph-node-name">{d.name}</span>
-                    {d.isDefault && <span className="default-pill">DEFAULT</span>}
+            renderDevices.map((d) => {
+              const isPoweredOff = d.powerState === "Off";
+              return (
+                <div
+                  key={d.id}
+                  className="graph-node graph-node-device"
+                  data-drop-device-id={d.id}
+                  style={isPoweredOff ? { opacity: 0.62 } : undefined}
+                >
+                  <span className="graph-port graph-port-in" />
+                  <div
+                    className="endpoint-icon-wrap primary"
+                    style={{ width: 32, height: 32, color: isPoweredOff ? "var(--text-muted)" : undefined }}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
+                      {getDeviceIcon(d)}
+                    </span>
                   </div>
-                  <span className="graph-node-sub">{d.state}</span>
+                  <div className="graph-node-info">
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span className="graph-node-name">{d.name}</span>
+                      {isPoweredOff && (
+                        <span
+                          className="default-pill"
+                          style={{
+                            background: "var(--surface-variant, rgba(148,163,184,0.2))",
+                            color: "var(--text-muted)",
+                            border: "1px solid var(--outline)",
+                          }}
+                        >
+                          OFF
+                        </span>
+                      )}
+                      {d.isDefault && <span className="default-pill">DEFAULT</span>}
+                    </div>
+                    <span className="graph-node-sub">{isPoweredOff ? "Standby" : d.state}</span>
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

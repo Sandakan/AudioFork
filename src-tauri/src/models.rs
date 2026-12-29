@@ -12,6 +12,16 @@ pub struct AudioDevice {
     pub volume: Option<f32>,
     pub is_muted: Option<bool>,
     pub battery_level: Option<u8>,
+    pub is_charging: Option<bool>,
+    pub power_state: Option<String>, // "On", "Off", "Unknown" (None for non-wireless/untracked)
+    pub is_wireless_dongle: bool,
+}
+
+impl AudioDevice {
+    /// Returns true if the Windows endpoint is active and the wireless headset (if tracked) is not powered off.
+    pub fn is_available(&self) -> bool {
+        self.state == "Active" && self.power_state.as_deref() != Some("Off")
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

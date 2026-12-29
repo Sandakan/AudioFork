@@ -2,6 +2,7 @@ pub mod audio;
 pub mod commands;
 pub mod hotkeys;
 pub mod models;
+pub mod wireless;
 
 use commands::*;
 use tauri::{
@@ -116,6 +117,8 @@ pub fn run() {
             let saved_hotkeys = hotkeys::load_config(app.handle());
             let _ = hotkeys::register_hotkeys(app.handle(), &saved_hotkeys);
 
+            wireless::start_monitor(app.handle().clone());
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -133,7 +136,10 @@ pub fn run() {
             set_window_theme,
             download_and_run_update,
             hotkeys::get_hotkey_config,
-            hotkeys::save_hotkey_config
+            hotkeys::save_hotkey_config,
+            get_wireless_config,
+            save_wireless_config,
+            switch_routed_apps_to_device
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

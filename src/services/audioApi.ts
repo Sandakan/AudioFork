@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { AudioDevice, AppSession } from "../types/audio";
+import { AudioDevice, AppSession, WirelessRoutingConfig } from "../types/audio";
 
 export async function getAudioDevices(): Promise<AudioDevice[]> {
   return await invoke<AudioDevice[]>("get_audio_devices");
@@ -43,4 +43,24 @@ export async function setMicAppVolume(pid: number, volume: number): Promise<void
 
 export async function setMicAppMute(pid: number, mute: boolean): Promise<void> {
   return await invoke<void>("set_mic_app_mute", { pid, mute });
+}
+
+export async function getWirelessConfig(): Promise<WirelessRoutingConfig> {
+  return await invoke<WirelessRoutingConfig>("get_wireless_config");
+}
+
+export async function saveWirelessConfig(config: WirelessRoutingConfig): Promise<void> {
+  return await invoke<void>("save_wireless_config", { config });
+}
+
+export async function switchRoutedAppsToDevice(
+  fromDeviceId: string,
+  toDeviceId: string,
+  switchDefault: boolean
+): Promise<number> {
+  return await invoke<number>("switch_routed_apps_to_device", {
+    fromDeviceId,
+    toDeviceId,
+    switchDefault,
+  });
 }

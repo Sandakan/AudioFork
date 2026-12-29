@@ -73,6 +73,7 @@ const EndpointCard: React.FC<{
   const vol = device.volume ?? 1;
   const pct = Math.round(vol * 100);
   const isActive = device.state === "Active";
+  const isPoweredOff = device.powerState === "Off";
   const isRender = device.deviceType === "render";
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -97,17 +98,18 @@ const EndpointCard: React.FC<{
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      style={
-        (isDragOver || isHovered) && isActive
+      style={{
+        opacity: isPoweredOff ? 0.62 : undefined,
+        ...((isDragOver || isHovered) && isActive
           ? { outline: "2px dashed #0058bc", outlineOffset: 2 }
-          : undefined
-      }
+          : {}),
+      }}
     >
       {/* Card header */}
       <div className="endpoint-card-header">
         <div
           className={`endpoint-icon-wrap${device.deviceType === "capture" ? "" : " primary"}`}
-          style={{ color: isActive ? undefined : "var(--text-muted)" }}
+          style={{ color: isActive && !isPoweredOff ? undefined : "var(--text-muted)" }}
         >
           <span className="material-symbols-outlined">{getDeviceIcon(device)}</span>
         </div>
@@ -115,19 +117,54 @@ const EndpointCard: React.FC<{
         <div className="endpoint-info">
           <div className="endpoint-name-row">
             <span className="endpoint-name">{device.name}</span>
-            {isActive && <span className="online-dot" />}
+            {isActive && !isPoweredOff && <span className="online-dot" />}
+            {isPoweredOff && (
+              <span
+                className="default-pill"
+                style={{
+                  background: "var(--surface-variant, rgba(148,163,184,0.2))",
+                  color: "var(--text-muted)",
+                  border: "1px solid var(--outline)",
+                }}
+                title="USB dongle is connected, but the headset is currently powered off or out of range"
+              >
+                OFF / STANDBY
+              </span>
+            )}
             {device.isDefault && <span className="default-pill">DEFAULT</span>}
           </div>
           <div className="endpoint-sub-row">
-            <span className="endpoint-sub">{device.state} · {device.deviceType === "render" ? "Output" : "Input"}</span>
-            {device.batteryLevel !== undefined && device.batteryLevel !== null && (
+            <span className="endpoint-sub">
+              {isPoweredOff ? "Standby" : device.state} · {device.deviceType === "render" ? "Output" : "Input"}
+            </span>
+            {!isPoweredOff && device.batteryLevel !== undefined && device.batteryLevel !== null && (
               <span
                 className="endpoint-sub"
-                style={{ display: "inline-flex", alignItems: "center", gap: 3, color: device.batteryLevel <= 20 ? "var(--red)" : "var(--green)", fontWeight: 600 }}
-                title={`Battery: ${Math.round(device.batteryLevel)}%`}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 3,
+                  color: device.isCharging
+                    ? "var(--primary)"
+                    : device.batteryLevel <= 20
+                    ? "var(--red)"
+                    : "var(--green)",
+                  fontWeight: 600,
+                }}
+                title={
+                  device.isCharging
+                    ? `Charging: ${Math.round(device.batteryLevel)}%`
+                    : `Battery: ${Math.round(device.batteryLevel)}%`
+                }
               >
                 <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
-                  {device.batteryLevel <= 20 ? "battery_1_bar" : device.batteryLevel <= 50 ? "battery_3_bar" : "battery_5_bar"}
+                  {device.isCharging
+                    ? "battery_charging_full"
+                    : device.batteryLevel <= 20
+                    ? "battery_1_bar"
+                    : device.batteryLevel <= 50
+                    ? "battery_3_bar"
+                    : "battery_5_bar"}
                 </span>
                 {Math.round(device.batteryLevel)}%
               </span>

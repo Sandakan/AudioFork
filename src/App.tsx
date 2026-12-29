@@ -20,6 +20,7 @@ import { useAppDrag }        from "./hooks/useAppDrag";
 import { useAppUpdate }      from "./hooks/useAppUpdate";
 import { useInAppShortcuts } from "./hooks/useInAppShortcuts";
 import { useGlobalHotkeys }  from "./hooks/useGlobalHotkeys";
+import { useWirelessEvents } from "./hooks/useWirelessEvents";
 
 export type NavTab = "all" | "sounds" | "mic" | "apps";
 
@@ -89,6 +90,7 @@ function App() {
     useAppUpdate();
 
   useGlobalHotkeys(refreshAudioData);
+  useWirelessEvents(refreshAudioData);
 
   useInAppShortcuts({
     activeTab,
@@ -282,6 +284,7 @@ function App() {
           latestVersion={latestVersion}
           isUpdating={isUpdating}
           onInstallUpdate={installUpdate}
+          outputDevices={renderDevices}
           onClose={() => setShowSettings(false)}
         />
       )}

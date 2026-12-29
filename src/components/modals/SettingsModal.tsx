@@ -3,7 +3,9 @@ import { DarkModeSettingRow } from "./settings/DarkModeSettingRow";
 import { StartupSettingRow } from "./settings/StartupSettingRow";
 import { AppUpdateSettingRow } from "./settings/AppUpdateSettingRow";
 import { HotkeysSettingSection } from "./settings/HotkeysSettingSection";
+import { WirelessRoutingSettingSection } from "./settings/WirelessRoutingSettingSection";
 import { HotkeysModal } from "./HotkeysModal";
+import { AudioDevice } from "../../types/audio";
 
 interface SettingsModalProps {
   darkMode: boolean;
@@ -12,6 +14,7 @@ interface SettingsModalProps {
   latestVersion: string | null;
   isUpdating: boolean;
   onInstallUpdate: () => void;
+  outputDevices: AudioDevice[];
   onClose: () => void;
 }
 
@@ -22,6 +25,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   latestVersion,
   isUpdating,
   onInstallUpdate,
+  outputDevices,
   onClose,
 }) => {
   const [showHotkeys, setShowHotkeys] = useState(false);
@@ -61,6 +65,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         />
 
         <HotkeysSettingSection onOpen={() => setShowHotkeys(true)} />
+
+        <WirelessRoutingSettingSection outputDevices={outputDevices} />
 
         <StartupSettingRow />
       </div>
