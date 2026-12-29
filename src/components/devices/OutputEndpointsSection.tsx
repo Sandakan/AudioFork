@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AudioDevice, AppSession } from "../../types/audio";
 import { handleVolumeWheel } from "../../utils/volumeWheel";
+import { getConnectionIcon } from "../../utils/connectionType";
 
 interface OutputEndpointsSectionProps {
   devices: AudioDevice[];                // only render = render devices
@@ -93,23 +94,20 @@ const EndpointCard: React.FC<{
 
   return (
     <div
-      className="endpoint-card"
+      className={`endpoint-card${isPoweredOff ? " is-powered-off" : ""}${
+        (isDragOver || isHovered) && isActive ? " is-drag-over-active" : ""
+      }`}
       data-drop-device-id={isActive && isRender ? device.id : undefined}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      style={{
-        opacity: isPoweredOff ? 0.62 : undefined,
-        ...((isDragOver || isHovered) && isActive
-          ? { outline: "2px dashed #0058bc", outlineOffset: 2 }
-          : {}),
-      }}
     >
       {/* Card header */}
       <div className="endpoint-card-header">
         <div
-          className={`endpoint-icon-wrap${device.deviceType === "capture" ? "" : " primary"}`}
-          style={{ color: isActive && !isPoweredOff ? undefined : "var(--text-muted)" }}
+          className={`endpoint-icon-wrap${device.deviceType === "capture" ? "" : " primary"}${
+            isActive && !isPoweredOff ? "" : " is-muted-icon"
+          }`}
         >
           <span className="material-symbols-outlined">{getDeviceIcon(device)}</span>
         </div>
@@ -120,12 +118,7 @@ const EndpointCard: React.FC<{
             {isActive && !isPoweredOff && <span className="online-dot" />}
             {isPoweredOff && (
               <span
-                className="default-pill"
-                style={{
-                  background: "var(--surface-variant, rgba(148,163,184,0.2))",
-                  color: "var(--text-muted)",
-                  border: "1px solid var(--outline)",
-                }}
+                className="default-pill status-pill-off"
                 title="USB dongle is connected, but the headset is currently powered off or out of range"
               >
                 OFF / STANDBY
@@ -136,28 +129,34 @@ const EndpointCard: React.FC<{
           <div className="endpoint-sub-row">
             <span className="endpoint-sub">
               {isPoweredOff ? "Standby" : device.state} · {device.deviceType === "render" ? "Output" : "Input"}
+              {device.connectionType && (
+                <>
+                  {" · "}
+                  <span className="connection-inline" title={`Connection: ${device.connectionType}`}>
+                    <span className="material-symbols-outlined">
+                      {getConnectionIcon(device.connectionType)}
+                    </span>
+                    {device.connectionType}
+                  </span>
+                </>
+              )}
             </span>
             {!isPoweredOff && device.batteryLevel !== undefined && device.batteryLevel !== null && (
               <span
-                className="endpoint-sub"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 3,
-                  color: device.isCharging
-                    ? "var(--primary)"
+                className={`endpoint-sub battery-pill${
+                  device.isCharging
+                    ? " is-charging"
                     : device.batteryLevel <= 20
-                    ? "var(--red)"
-                    : "var(--green)",
-                  fontWeight: 600,
-                }}
+                    ? " is-low"
+                    : ""
+                }`}
                 title={
                   device.isCharging
                     ? `Charging: ${Math.round(device.batteryLevel)}%`
                     : `Battery: ${Math.round(device.batteryLevel)}%`
                 }
               >
-                <span className="material-symbols-outlined" style={{ fontSize: 13 }}>
+                <span className="material-symbols-outlined">
                   {device.isCharging
                     ? "battery_charging_full"
                     : device.batteryLevel <= 20

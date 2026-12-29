@@ -15,6 +15,7 @@ export interface AudioDevice {
   isCharging?: boolean;
   powerState?: PowerState; // "On" | "Off" | "Unknown" for tracked wireless headsets
   isWirelessDongle?: boolean;
+  connectionType?: string; // "2.4 GHz Wireless" | "Bluetooth" | "USB" | "HDMI / DP" | "3.5mm / Analog" | "Virtual"
 }
 
 export interface WirelessRoutingConfig {

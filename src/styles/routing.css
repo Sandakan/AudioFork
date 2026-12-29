@@ -808,3 +808,87 @@ input[type="range"].green-thumb::-webkit-slider-thumb {
   font-size: 11px;
 }
 
+/* ─── Wireless power state, battery & connection type badges ───────────────── */
+.endpoint-card.is-powered-off,
+.graph-node-device.is-powered-off,
+.input-device-card.is-powered-off {
+  opacity: 0.62;
+}
+
+.endpoint-card.is-drag-over-active {
+  outline: 2px dashed #0058bc;
+  outline-offset: 2px;
+}
+
+.endpoint-icon-wrap.is-muted-icon {
+  color: var(--text-muted);
+}
+
+.status-pill-off {
+  background: var(--surface-variant, rgba(148, 163, 184, 0.2));
+  color: var(--text-muted);
+  border: 1px solid var(--outline);
+}
+
+.status-pill-off.is-compact {
+  font-size: 9px;
+}
+
+.endpoint-sub-row {
+  flex-wrap: wrap;
+}
+
+.connection-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.connection-inline .material-symbols-outlined {
+  font-size: 12px;
+}
+
+.battery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.battery-pill.is-low {
+  color: var(--red);
+}
+
+.battery-pill.is-charging {
+  color: var(--primary);
+}
+
+.battery-pill .material-symbols-outlined {
+  font-size: 13px;
+}
+
+.battery-pill.is-compact {
+  gap: 2px;
+}
+
+.battery-pill.is-compact .material-symbols-outlined {
+  font-size: 12px;
+}
+
+.input-device-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.input-device-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+

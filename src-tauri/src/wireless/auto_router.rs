@@ -364,6 +364,7 @@ mod tests {
             is_charging: None,
             power_state: power_state.map(str::to_string),
             is_wireless_dongle: power_state.is_some(),
+            connection_type: power_state.map(|_| "2.4 GHz Wireless".to_string()),
         }
     }
 

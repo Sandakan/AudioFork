@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { AudioDevice, AppSession } from "../../types/audio";
 import { handleVolumeWheel } from "../../utils/volumeWheel";
+import { getConnectionIcon } from "../../utils/connectionType";
 import {
   getMicSessions,
   setMicAppVolume,
@@ -282,47 +283,52 @@ export const AudioInputSection: React.FC<AudioInputSectionProps> = ({
           return (
             <div
               key={device.id}
-              className={`input-device-card${!isActive || isPoweredOff ? " opacity-60" : ""}`}
-              style={isPoweredOff ? { opacity: 0.62 } : undefined}
+              className={`input-device-card${!isActive ? " opacity-60" : ""}${
+                isPoweredOff ? " is-powered-off" : ""
+              }`}
             >
               <div className="input-device-top">
                 <div className="input-device-icon">
                   <span className="material-symbols-outlined">mic</span>
                 </div>
                 <div className="input-device-info">
-                  <div className="input-device-name" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                  <div className="input-device-name input-device-name-row">
                     <span>{device.name}</span>
                     {isPoweredOff && (
-                      <span
-                        className="default-pill"
-                        style={{
-                          background: "var(--surface-variant, rgba(148,163,184,0.2))",
-                          color: "var(--text-muted)",
-                          border: "1px solid var(--outline)",
-                          fontSize: 9,
-                        }}
-                      >
+                      <span className="default-pill status-pill-off is-compact">
                         OFF / STANDBY
                       </span>
                     )}
                   </div>
-                  <div className="input-device-sub" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span>{isPoweredOff ? "Standby" : device.state}</span>
+                  <div className="input-device-sub input-device-sub-row">
+                    <span>
+                      {isPoweredOff ? "Standby" : device.state}
+                      {device.connectionType && (
+                        <>
+                          {" · "}
+                          <span
+                            className="connection-inline"
+                            title={`Connection: ${device.connectionType}`}
+                          >
+                            <span className="material-symbols-outlined">
+                              {getConnectionIcon(device.connectionType)}
+                            </span>
+                            {device.connectionType}
+                          </span>
+                        </>
+                      )}
+                    </span>
                     {!isPoweredOff && device.batteryLevel !== undefined && device.batteryLevel !== null && (
                       <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 2,
-                          color: device.isCharging
-                            ? "var(--primary)"
+                        className={`battery-pill is-compact${
+                          device.isCharging
+                            ? " is-charging"
                             : device.batteryLevel <= 20
-                            ? "var(--red)"
-                            : "var(--green)",
-                          fontWeight: 600,
-                        }}
+                            ? " is-low"
+                            : ""
+                        }`}
                       >
-                        <span className="material-symbols-outlined" style={{ fontSize: 12 }}>
+                        <span className="material-symbols-outlined">
                           {device.isCharging
                             ? "battery_charging_full"
                             : device.batteryLevel <= 20

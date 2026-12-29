@@ -15,6 +15,7 @@ pub struct AudioDevice {
     pub is_charging: Option<bool>,
     pub power_state: Option<String>, // "On", "Off", "Unknown" (None for non-wireless/untracked)
     pub is_wireless_dongle: bool,
+    pub connection_type: Option<String>, // "2.4 GHz Wireless", "Bluetooth", "USB", "HDMI / DP", "3.5mm / Analog", "Virtual"
 }
 
 impl AudioDevice {

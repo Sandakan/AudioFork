@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AudioDevice, WirelessRoutingConfig } from "../../../types/audio";
 import { getWirelessConfig, saveWirelessConfig } from "../../../services/audioApi";
+import { ToggleSwitch } from "../../ui/ToggleSwitch";
 
 interface WirelessRoutingSettingSectionProps {
   outputDevices: AudioDevice[];
@@ -31,10 +32,12 @@ export const WirelessRoutingSettingSection: React.FC<WirelessRoutingSettingSecti
     }
   };
 
-  const activeOutputs = outputDevices.filter((d) => d.deviceType === "render" && d.state === "Active");
+  const activeOutputs = outputDevices.filter(
+    (d) => d.deviceType === "render" && d.state === "Active"
+  );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}>
+    <div className="wireless-settings-group">
       <div className="settings-row">
         <div>
           <div className="settings-row-title">Auto-reroute on Headset Power Off</div>
@@ -42,14 +45,12 @@ export const WirelessRoutingSettingSection: React.FC<WirelessRoutingSettingSecti
             Switch default output and routed apps when a 2.4 GHz headset powers off
           </div>
         </div>
-        <input
-          type="checkbox"
+        <ToggleSwitch
           checked={config.autoRerouteOnPowerOff}
-          onChange={(e) =>
-            updateConfig({ ...config, autoRerouteOnPowerOff: e.target.checked })
+          onChange={(checked) =>
+            updateConfig({ ...config, autoRerouteOnPowerOff: checked })
           }
-          aria-label="Auto-reroute on headset power off"
-          style={{ width: 16, height: 16, cursor: "pointer", accentColor: "var(--primary)" }}
+          ariaLabel="Auto-reroute on headset power off"
         />
       </div>
 
@@ -60,14 +61,12 @@ export const WirelessRoutingSettingSection: React.FC<WirelessRoutingSettingSecti
             Restore previous routing when the headset turns back on
           </div>
         </div>
-        <input
-          type="checkbox"
+        <ToggleSwitch
           checked={config.autoRestoreOnPowerOn}
-          onChange={(e) =>
-            updateConfig({ ...config, autoRestoreOnPowerOn: e.target.checked })
+          onChange={(checked) =>
+            updateConfig({ ...config, autoRestoreOnPowerOn: checked })
           }
-          aria-label="Auto-restore on headset power on"
-          style={{ width: 16, height: 16, cursor: "pointer", accentColor: "var(--primary)" }}
+          ariaLabel="Auto-restore on headset power on"
         />
       </div>
 
@@ -79,6 +78,7 @@ export const WirelessRoutingSettingSection: React.FC<WirelessRoutingSettingSecti
           </div>
         </div>
         <select
+          className="wireless-fallback-select"
           value={config.preferredFallbackDeviceId ?? ""}
           onChange={(e) =>
             updateConfig({
@@ -87,15 +87,6 @@ export const WirelessRoutingSettingSection: React.FC<WirelessRoutingSettingSecti
             })
           }
           aria-label="Preferred fallback output device"
-          style={{
-            maxWidth: 190,
-            padding: "5px 8px",
-            borderRadius: "var(--radius-sm)",
-            border: "1px solid var(--outline)",
-            background: "var(--surface)",
-            color: "var(--text)",
-            fontSize: 12,
-          }}
         >
           <option value="">Auto (next active output)</option>
           {activeOutputs.map((d) => (

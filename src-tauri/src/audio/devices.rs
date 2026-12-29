@@ -1,9 +1,78 @@
 use crate::models::AudioDevice;
 
+fn detect_connection_type(
+    is_wireless_dongle: bool,
+    enumerator_name: Option<&str>,
+    friendly_name: &str,
+    device_desc: Option<&str>,
+) -> Option<String> {
+    if is_wireless_dongle {
+        return Some("2.4 GHz Wireless".to_string());
+    }
+
+    let enum_upper = enumerator_name.unwrap_or("").to_uppercase();
+    let name_lower = friendly_name.to_lowercase();
+    let desc_lower = device_desc.unwrap_or("").to_lowercase();
+    let combined = format!("{} {}", name_lower, desc_lower);
+
+    if enum_upper.contains("BTH")
+        || combined.contains("bluetooth")
+        || combined.contains("hands-free")
+        || combined.contains("a2dp")
+        || combined.contains("airpod")
+        || combined.contains("bth")
+    {
+        return Some("Bluetooth".to_string());
+    }
+
+    if combined.contains("vb-audio")
+        || combined.contains("voicemeeter")
+        || combined.contains("cable input")
+        || combined.contains("cable output")
+        || combined.contains("sonar")
+        || combined.contains("steam streaming")
+        || combined.contains("virtual")
+        || combined.contains("oculus")
+        || combined.contains("nvidiabroadcast")
+        || combined.contains("nvidia broadcast")
+    {
+        return Some("Virtual".to_string());
+    }
+
+    if combined.contains("hdmi")
+        || combined.contains("displayport")
+        || combined.contains("display audio")
+        || combined.contains("nvidia high definition")
+        || combined.contains("amd high definition")
+        || combined.contains("intel(r) display")
+        || combined.contains("monitor")
+    {
+        return Some("HDMI / DP".to_string());
+    }
+
+    if enum_upper.contains("USB") || combined.contains("usb") {
+        return Some("USB".to_string());
+    }
+
+    if enum_upper.contains("HDAUDIO")
+        || combined.contains("realtek")
+        || combined.contains("high definition audio")
+        || combined.contains("3.5")
+        || combined.contains("line in")
+        || combined.contains("aux")
+    {
+        return Some("3.5mm / Analog".to_string());
+    }
+
+    None
+}
+
 #[cfg(windows)]
 pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
     use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
-    use windows::Win32::Devices::Properties::DEVPKEY_Device_ContainerId;
+    use windows::Win32::Devices::Properties::{
+        DEVPKEY_Device_ContainerId, DEVPKEY_Device_DeviceDesc, DEVPKEY_Device_EnumeratorName,
+    };
     use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
     use windows::Win32::Media::Audio::{
         eAll, eCapture, eMultimedia, eRender, IMMDevice, IMMDeviceCollection, IMMDeviceEnumerator,
@@ -92,9 +161,11 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                 "render"
             };
 
-            // Friendly name & ContainerId from PropertyStore
+            // Friendly name, ContainerId, EnumeratorName & DeviceDesc from PropertyStore
             let mut friendly_name = String::new();
             let mut container_id: Option<String> = None;
+            let mut enumerator_name: Option<String> = None;
+            let mut device_desc: Option<String> = None;
             if let Ok(store) = device.OpenPropertyStore(STGM_READ) {
                 let store: IPropertyStore = store;
                 if let Ok(prop_val) = store.GetValue(&PKEY_Device_FriendlyName) {
@@ -116,6 +187,28 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                             g.data4[0], g.data4[1],
                             g.data4[2], g.data4[3], g.data4[4], g.data4[5], g.data4[6], g.data4[7],
                         ));
+                    }
+                }
+                let enum_key = windows::Win32::Foundation::PROPERTYKEY {
+                    fmtid: DEVPKEY_Device_EnumeratorName.fmtid,
+                    pid: DEVPKEY_Device_EnumeratorName.pid,
+                };
+                if let Ok(enum_val) = store.GetValue(&enum_key) {
+                    if let Ok(s) = enum_val.Anonymous.Anonymous.Anonymous.pwszVal.to_string() {
+                        if !s.is_empty() {
+                            enumerator_name = Some(s);
+                        }
+                    }
+                }
+                let desc_key = windows::Win32::Foundation::PROPERTYKEY {
+                    fmtid: DEVPKEY_Device_DeviceDesc.fmtid,
+                    pid: DEVPKEY_Device_DeviceDesc.pid,
+                };
+                if let Ok(desc_val) = store.GetValue(&desc_key) {
+                    if let Ok(s) = desc_val.Anonymous.Anonymous.Anonymous.pwszVal.to_string() {
+                        if !s.is_empty() {
+                            device_desc = Some(s);
+                        }
                     }
                 }
             }
@@ -161,6 +254,13 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                 None => (None, None, None, false),
             };
 
+            let connection_type = detect_connection_type(
+                is_wireless_dongle,
+                enumerator_name.as_deref(),
+                &friendly_name,
+                device_desc.as_deref(),
+            );
+
             devices.push(AudioDevice {
                 id: id_str,
                 name: friendly_name,
@@ -174,6 +274,7 @@ pub fn list_devices() -> Result<Vec<AudioDevice>, String> {
                 is_charging,
                 power_state,
                 is_wireless_dongle,
+                connection_type,
             });
         }
 
@@ -265,4 +366,37 @@ pub fn set_device_mute(device_id: &str, mute: bool) -> Result<(), String> {
 #[cfg(not(windows))]
 pub fn set_device_mute(_device_id: &str, _mute: bool) -> Result<(), String> {
     Err("Setting device mute is only supported on Windows".to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::detect_connection_type;
+
+    #[test]
+    fn classifies_common_audio_connection_types() {
+        assert_eq!(
+            detect_connection_type(true, Some("USB"), "HyperX Cloud III S", None).as_deref(),
+            Some("2.4 GHz Wireless")
+        );
+        assert_eq!(
+            detect_connection_type(false, Some("BTHENUM"), "Sony WH-1000XM5", None).as_deref(),
+            Some("Bluetooth")
+        );
+        assert_eq!(
+            detect_connection_type(false, Some("HDAUDIO"), "DELL U2723QE", Some("NVIDIA High Definition Audio")).as_deref(),
+            Some("HDMI / DP")
+        );
+        assert_eq!(
+            detect_connection_type(false, Some("USB"), "Blue Yeti", None).as_deref(),
+            Some("USB")
+        );
+        assert_eq!(
+            detect_connection_type(false, Some("HDAUDIO"), "Speakers", Some("Realtek(R) Audio")).as_deref(),
+            Some("3.5mm / Analog")
+        );
+        assert_eq!(
+            detect_connection_type(false, Some("ROOT"), "CABLE Input", Some("VB-Audio Virtual Cable")).as_deref(),
+            Some("Virtual")
+        );
+    }
 }

@@ -99,14 +99,13 @@ export const NodeGraphView: React.FC<NodeGraphViewProps> = ({ sessions, devices 
               return (
                 <div
                   key={d.id}
-                  className="graph-node graph-node-device"
+                  className={`graph-node graph-node-device${isPoweredOff ? " is-powered-off" : ""}`}
                   data-drop-device-id={d.id}
-                  style={isPoweredOff ? { opacity: 0.62 } : undefined}
                 >
                   <span className="graph-port graph-port-in" />
                   <div
-                    className="endpoint-icon-wrap primary"
-                    style={{ width: 32, height: 32, color: isPoweredOff ? "var(--text-muted)" : undefined }}
+                    className={`endpoint-icon-wrap primary${isPoweredOff ? " is-muted-icon" : ""}`}
+                    style={{ width: 32, height: 32 }}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
                       {getDeviceIcon(d)}
@@ -116,14 +115,7 @@ export const NodeGraphView: React.FC<NodeGraphViewProps> = ({ sessions, devices 
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span className="graph-node-name">{d.name}</span>
                       {isPoweredOff && (
-                        <span
-                          className="default-pill"
-                          style={{
-                            background: "var(--surface-variant, rgba(148,163,184,0.2))",
-                            color: "var(--text-muted)",
-                            border: "1px solid var(--outline)",
-                          }}
-                        >
+                        <span className="default-pill status-pill-off">
                           OFF
                         </span>
                       )}

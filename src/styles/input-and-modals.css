@@ -941,3 +941,22 @@
     transform: rotate(0deg) translate(0px, 0px) scale(var(--zoom-to));
   }
 }
+
+/* ─── Wireless headset routing settings ────────────────────────────────────── */
+.wireless-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.wireless-fallback-select {
+  max-width: 190px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
