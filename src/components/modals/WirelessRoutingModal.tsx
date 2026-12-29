@@ -101,16 +101,20 @@ export const WirelessRoutingModal: React.FC<WirelessRoutingModalProps> = ({
             />
           </div>
 
-          <div className="settings-row">
+          <div
+            className="settings-row"
+            style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}
+          >
             <div>
               <div className="settings-row-title">Preferred Fallback Output</div>
               <div className="settings-row-sub">
-                Device to switch to when a wireless or Bluetooth headset turns
-                off
+                Wired devices only (USB, 3.5mm, HDMI/DP); wireless/Bluetooth
+                excluded.
               </div>
             </div>
             <select
               className="wireless-fallback-select"
+              style={{ width: "100%", maxWidth: "100%" }}
               value={config.preferredFallbackDeviceId ?? ""}
               onChange={(e) =>
                 updateConfig({
