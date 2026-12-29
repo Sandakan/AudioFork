@@ -227,10 +227,27 @@ mod platform {
                 if HidD_GetPreparsedData(probe_handle, &mut preparsed) {
                     let mut caps = HIDP_CAPS::default();
                     if HidP_GetCaps(preparsed, &mut caps) == HIDP_STATUS_SUCCESS {
+                        let in_len = caps.InputReportByteLength as usize;
+                        let out_len = caps.OutputReportByteLength as usize;
+                        let feat_len = caps.FeatureReportByteLength as usize;
+
+                        let exact_in_ok = criteria
+                            .exact_input_len
+                            .map_or(true, |expected| in_len == expected);
+                        let exact_out_ok = criteria
+                            .exact_output_len
+                            .map_or(true, |expected| out_len == expected);
+                        let exact_feat_ok = criteria
+                            .exact_feature_len
+                            .map_or(true, |expected| feat_len == expected);
+
                         if caps.UsagePage == criteria.usage_page
                             && caps.Usage == criteria.usage
-                            && (caps.InputReportByteLength as usize) >= criteria.min_input_len
-                            && (caps.OutputReportByteLength as usize) >= criteria.min_output_len
+                            && in_len >= criteria.min_input_len
+                            && out_len >= criteria.min_output_len
+                            && exact_in_ok
+                            && exact_out_ok
+                            && exact_feat_ok
                         {
                             matched_caps = Some(caps);
                         }

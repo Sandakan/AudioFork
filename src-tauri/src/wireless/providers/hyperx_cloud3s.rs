@@ -82,6 +82,9 @@ impl WirelessHeadsetProvider for Cloud3SWirelessProvider {
             usage: TARGET_USAGE,
             min_input_len: MIN_FRAME_LEN,
             min_output_len: MIN_FRAME_LEN,
+            exact_input_len: None,
+            exact_output_len: None,
+            exact_feature_len: None,
             transport: HidTransportKind::Interrupt,
         }
     }

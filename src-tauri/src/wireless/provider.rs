@@ -16,6 +16,9 @@ pub struct HidMatchCriteria {
     pub usage: u16,
     pub min_input_len: usize,
     pub min_output_len: usize,
+    pub exact_input_len: Option<usize>,
+    pub exact_output_len: Option<usize>,
+    pub exact_feature_len: Option<usize>,
     pub transport: HidTransportKind,
 }
 

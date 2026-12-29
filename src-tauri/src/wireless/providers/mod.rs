@@ -2,11 +2,19 @@ use std::sync::Arc;
 
 use super::provider::WirelessHeadsetProvider;
 
+pub mod hyperx_cloud2_kingston;
+pub mod hyperx_cloud3;
 pub mod hyperx_cloud3s;
+pub mod hyperx_cloud_alpha;
 
 /// Returns all built-in wireless headset providers.
 ///
 /// Add new headset providers here (1 line each).
 pub fn default_providers() -> Vec<Arc<dyn WirelessHeadsetProvider>> {
-    vec![Arc::new(hyperx_cloud3s::Cloud3SWirelessProvider)]
+    vec![
+        Arc::new(hyperx_cloud3s::Cloud3SWirelessProvider),
+        Arc::new(hyperx_cloud3::Cloud3WirelessProvider),
+        Arc::new(hyperx_cloud_alpha::CloudAlphaWirelessProvider),
+        Arc::new(hyperx_cloud2_kingston::Cloud2WirelessKingstonProvider),
+    ]
 }
