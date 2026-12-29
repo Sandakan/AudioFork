@@ -35,7 +35,12 @@ export const WirelessRoutingModal: React.FC<WirelessRoutingModalProps> = ({
   };
 
   const activeOutputs = outputDevices.filter(
-    (d) => d.deviceType === "render" && d.state === "Active"
+    (d) =>
+      d.deviceType === "render" &&
+      d.state === "Active" &&
+      !d.isWirelessDongle &&
+      d.connectionType !== "Bluetooth" &&
+      d.connectionType !== "2.4 GHz Wireless"
   );
 
   return (
