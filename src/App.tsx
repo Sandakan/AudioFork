@@ -170,6 +170,10 @@ function App() {
             </div>
             <div className="page-header-right">
               <div className="view-toggle">
+                <span
+                  className={`view-toggle-indicator${viewMode === "graph" ? " right" : ""}`}
+                  aria-hidden="true"
+                />
                 <button
                   className={viewMode === "matrix" ? "active" : ""}
                   onClick={() => setViewMode("matrix")}
