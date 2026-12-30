@@ -519,6 +519,7 @@ body {
   margin-left: 8px;
   padding-left: 8px;
   border-left: 1px solid var(--outline);
+  -webkit-app-region: no-drag;
 }
 .win-btn {
   width: 30px;
@@ -531,7 +532,11 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  -webkit-app-region: no-drag;
   transition: background var(--transition), color var(--transition);
+}
+.win-btn .material-symbols-outlined {
+  pointer-events: none;
 }
 .win-btn:hover {
   background: var(--surface-high);

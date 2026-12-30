@@ -92,7 +92,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         {/* Window Controls */}
-        <div className="topbar-window-controls">
+        <div className="topbar-window-controls" data-tauri-drag-region="false">
           <button
             className="win-btn win-btn-min"
             onClick={() => appWindow.minimize()}
