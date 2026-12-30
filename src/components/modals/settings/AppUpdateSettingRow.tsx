@@ -4,6 +4,7 @@ interface AppUpdateSettingRowProps {
   updateAvailable: boolean;
   latestVersion: string | null;
   isUpdating: boolean;
+  onCheckForUpdates: () => Promise<boolean>;
   onInstallUpdate: () => void;
 }
 
@@ -11,14 +12,17 @@ export const AppUpdateSettingRow: React.FC<AppUpdateSettingRowProps> = ({
   updateAvailable,
   latestVersion,
   isUpdating,
+  onCheckForUpdates,
   onInstallUpdate,
 }) => {
   const [noUpdateShake, setNoUpdateShake] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleUpdateClick = (e: React.MouseEvent<HTMLLabelElement>) => {
+  const handleUpdateClick = async (e: React.MouseEvent<HTMLLabelElement>) => {
     if (!updateAvailable) {
       e.preventDefault();
+      const found = await onCheckForUpdates();
+      if (found) return;
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }

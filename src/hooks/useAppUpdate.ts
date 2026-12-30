@@ -9,16 +9,18 @@ export function useAppUpdate() {
   const [isUpdating, setIsUpdating] = useState(false);
   const pendingUpdateRef = useRef<Update | null>(null);
 
-  const checkForUpdates = useCallback(async () => {
+  const checkForUpdates = useCallback(async (): Promise<boolean> => {
     try {
       const update = await check();
-      if (!update) return;
+      if (!update) return false;
 
       pendingUpdateRef.current = update;
       setLatestVersion(update.version.replace(/^v/i, ""));
       setUpdateAvailable(true);
+      return true;
     } catch {
       // Updater endpoint/pubkey may not be configured in dev
+      return false;
     }
   }, []);
 
@@ -47,6 +49,7 @@ export function useAppUpdate() {
     updateAvailable,
     latestVersion,
     isUpdating,
+    checkForUpdates,
     installUpdate,
   };
 }

@@ -16,6 +16,19 @@ if (Test-Path $nsisExe) {
 }
 if (Test-Path $nsisSig) {
   Copy-Item $nsisSig "$outDir\AudioFork-setup.exe.sig" -Force
+  $sig = (Get-Content -Raw $nsisSig).Trim()
+  $latestJson = @{
+    version = $version
+    notes = "AudioFork v$version"
+    pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+    platforms = @{
+      "windows-x86_64" = @{
+        signature = $sig
+        url = "https://github.com/VimukthiPramudantha/AudioFork/releases/download/v$version/audiofork_${version}_x64-setup.exe"
+      }
+    }
+  } | ConvertTo-Json -Depth 4
+  Set-Content -Path "$outDir\latest.json" -Value $latestJson -Encoding UTF8
 }
 if (Test-Path $msiFile) {
   Copy-Item $msiFile "$outDir\audiofork_${version}_x64_en-US.msi" -Force

@@ -86,7 +86,7 @@ function App() {
   const { draggingSession, dragPos, hoveredDeviceId, handleStartAppDrag } =
     useAppDrag(handleRoute);
 
-  const { updateAvailable, latestVersion, isUpdating, installUpdate } =
+  const { updateAvailable, latestVersion, isUpdating, checkForUpdates, installUpdate } =
     useAppUpdate();
 
   useGlobalHotkeys(refreshAudioData);
@@ -287,6 +287,7 @@ function App() {
           updateAvailable={updateAvailable}
           latestVersion={latestVersion}
           isUpdating={isUpdating}
+          onCheckForUpdates={checkForUpdates}
           onInstallUpdate={installUpdate}
           outputDevices={renderDevices}
           onClose={() => setShowSettings(false)}

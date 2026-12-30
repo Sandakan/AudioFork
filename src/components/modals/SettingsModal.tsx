@@ -14,6 +14,7 @@ interface SettingsModalProps {
   updateAvailable: boolean;
   latestVersion: string | null;
   isUpdating: boolean;
+  onCheckForUpdates: () => Promise<boolean>;
   onInstallUpdate: () => void;
   outputDevices: AudioDevice[];
   onClose: () => void;
@@ -25,6 +26,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   updateAvailable,
   latestVersion,
   isUpdating,
+  onCheckForUpdates,
   onInstallUpdate,
   outputDevices,
   onClose,
@@ -72,6 +74,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           updateAvailable={updateAvailable}
           latestVersion={latestVersion}
           isUpdating={isUpdating}
+          onCheckForUpdates={onCheckForUpdates}
           onInstallUpdate={onInstallUpdate}
         />
 
